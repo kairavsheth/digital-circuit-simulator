@@ -21,7 +21,7 @@ function Input(props: NodeProps) {
                 className="nodrag absolute left-1.5 top-1.5 rounded-full border border-white/10 bg-black/60 p-1 transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                 aria-label="Delete input node"
             >
-                <Image src="/trash.svg" alt="Delete" width={14} height={14} />
+                <Image src="/trash.svg" alt="Delete" width={14} height={14} className="filter invert" />
             </button>
             <div className={`flex flex-col items-center gap-1 text-[9px] uppercase tracking-[0.35em] text-amber-200/75 ${moghul.className}`}>
                 <Image src={isOn ? '/bulbon.svg' : '/bulboff.svg'} alt={isOn ? 'Input on' : 'Input off'} width={26} height={26} />

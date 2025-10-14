@@ -27,39 +27,12 @@ function Gate(props: NodeProps) {
         <div
             className={`relative flex min-w-[170px] max-w-[190px] flex-col gap-2.5 rounded-[24px] border px-4 py-4 text-slate-100 shadow-[0_10px_22px_rgba(0,0,0,0.42)] ${moghul.className}`}
             style={{
-                background: `linear-gradient(155deg, ${accentColor} 0%, rgba(19, 14, 25, 0.92) 65%, rgba(8, 6, 12, 0.98) 100%)`,
+                background: `linear-gradient(335deg, rgba(8, 6, 12, 0.95) 0%, rgba(19, 14, 25, 0.88) 45%, ${accentColor} 100%)`,
                 borderColor: accentColor
             }}
         >
-            <div className="flex items-center justify-between text-[9px] uppercase tracking-[0.35em] text-slate-200/80">
-                <span>Gate</span>
-                <span>{inputs.length}&nbsp;→&nbsp;{outputKeys.length}</span>
-            </div>
+            <span className="text-[9px] uppercase tracking-[0.35em] text-slate-200/80">Gate</span>
             <span className="text-base font-semibold tracking-[0.32em] uppercase text-amber-100 drop-shadow-sm">{data?.name}</span>
-            <div className="flex w-full justify-between gap-2.5 text-[9px] text-slate-100/90">
-                <div className="flex flex-col gap-1.5">
-                    <span className="text-[9px] uppercase tracking-[0.25em] text-slate-300/70">Inputs</span>
-                    {inputs.length ? inputs.map((input) => (
-                        <span
-                            key={input}
-                            className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] uppercase tracking-[0.28em] text-amber-100/90"
-                        >
-                            {input}
-                        </span>
-                    )) : <span className="text-xs text-slate-400/70">-</span>}
-                </div>
-                <div className="flex flex-col items-end gap-1.5">
-                    <span className="text-[9px] uppercase tracking-[0.25em] text-slate-300/70">Outputs</span>
-                    {outputKeys.length ? outputKeys.map((output) => (
-                        <span
-                            key={output}
-                            className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] uppercase tracking-[0.28em] text-emerald-100/90"
-                        >
-                            {output}
-                        </span>
-                    )) : <span className="text-xs text-slate-400/70">-</span>}
-                </div>
-            </div>
 
             {inputs.map((input: string, idx: number) => (
                 <Target
@@ -90,7 +63,7 @@ function Gate(props: NodeProps) {
                 className="nodrag absolute bottom-2 right-2 rounded-full border border-white/10 bg-black/45 p-1 transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                 aria-label="Delete gate node"
             >
-                <Image src="/trash.svg" alt="Delete" width={14} height={14} />
+                <Image src="/trash.svg" alt="Delete" width={14} height={14} className="filter invert" />
             </button>
         </div>
     );
