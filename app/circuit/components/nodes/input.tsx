@@ -1,23 +1,45 @@
 import React from 'react';
+import Image from 'next/image';
+import localFont from 'next/font/local';
 import {NodeProps} from "reactflow";
 import Source from "@/app/circuit/components/handles/source";
 
-// import {Tooltip, TooltipContent, TooltipTrigger} from "@/components/ui/tooltip";
+const moghul = localFont({
+    src: '../../../../public/font/Moghul.ttf',
+    variable: '--font-moghul'
+});
 
 function Input(props: NodeProps) {
+    const {data, id} = props;
+    const isOn = Boolean(data?.value);
 
     return (
-        <div className="bg-[#331819] text-sm flex justify-center items-center border-2 border-black p-4 text-white rounded-[50%] h-[100px] w-[100px]">
-            <div className="flex flex-col">
-                <label className={"mb-2"}>Input: {props.data.label}</label>
-                <input type="checkbox" checked={props.data.value} onChange={() => props.data.toggle()}
-                       className="nodrag"/>
+        <div className="relative flex h-[150px] w-[150px] min-w-[140px] flex-col items-center justify-center gap-2 rounded-[999px] border border-[#5f2c30] bg-gradient-to-b from-[#3d1e21] to-[#1a1011] p-5 text-white shadow-[0_12px_24px_rgba(0,0,0,0.42)]">
+            <div className={`flex flex-col items-center gap-1 text-[9px] uppercase tracking-[0.35em] text-amber-200/75 ${moghul.className}`}>
+                <Image src={isOn ? '/bulbon.svg' : '/bulboff.svg'} alt={isOn ? 'Input on' : 'Input off'} width={26} height={26} />
+                <span>Input</span>
             </div>
-            <Source
-                truth={props.data.value}
-                type="source"
-                id={props.id + '-o'}
-            />
+            <span className={`text-sm font-semibold tracking-wide text-amber-50 ${moghul.className}`}>{data?.label}</span>
+            <button
+                type="button"
+                onClick={() => data?.toggle?.()}
+                aria-pressed={isOn}
+                className="nodrag rounded-full transition-transform focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300/80 hover:scale-105 active:scale-95"
+            >
+                <Image
+                    src={isOn ? '/on.svg' : '/off.svg'}
+                    alt={isOn ? 'Input is on' : 'Input is off'}
+                    width={46}
+                    height={46}
+                />
+            </button>
+            <div className="absolute right-[-18px] top-1/2 -translate-y-1/2">
+                <Source
+                    truth={isOn}
+                    type="source"
+                    id={`${id}-o`}
+                />
+            </div>
         </div>
     );
 }
