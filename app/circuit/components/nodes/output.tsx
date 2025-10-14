@@ -15,7 +15,7 @@ function Output(props: NodeProps) {
 
     return (
         <div
-            className={`relative flex h-[140px] w-[140px] min-w-[130px] flex-col items-center justify-center gap-3 rounded-full border border-[#274060] px-5 py-5 text-white shadow-[0_10px_22px_rgba(0,0,0,0.4)] ${moghul.className}`}
+            className={`relative flex h-[125px] w-[125px] min-w-[115px] flex-col items-center justify-center gap-2.5 rounded-full border border-[#274060] px-4 py-4 text-white shadow-[0_9px_20px_rgba(0,0,0,0.4)] ${moghul.className}`}
             style={{
                 background: isOn
                     ? 'linear-gradient(160deg, #233a63 0%, #0f1b33 65%, #080b13 100%)'
@@ -29,10 +29,10 @@ function Output(props: NodeProps) {
             <Image
                 src={isOn ? '/bulbon.svg' : '/bulboff.svg'}
                 alt={isOn ? 'Output on' : 'Output off'}
-                width={54}
-                height={54}
+                width={46}
+                height={46}
             />
-            <span className="text-sm font-semibold tracking-wide text-emerald-100/90">{data?.label}</span>
+            <span className="text-xs font-semibold tracking-[0.25em] text-emerald-100/90">{data?.label}</span>
             <div className="absolute left-[-18px] top-1/2 -translate-y-1/2">
                 <Target
                     truth={isOn}

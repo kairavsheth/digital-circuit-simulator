@@ -24,7 +24,7 @@ function Gate(props: NodeProps) {
 
     return (
         <div
-            className={`relative flex min-w-[220px] max-w-[260px] flex-col gap-4 rounded-[28px] border px-6 py-6 text-slate-100 shadow-[0_14px_30px_rgba(0,0,0,0.48)] ${moghul.className}`}
+            className={`relative flex min-w-[190px] max-w-[220px] flex-col gap-3 rounded-[26px] border px-5 py-5 text-slate-100 shadow-[0_12px_26px_rgba(0,0,0,0.45)] ${moghul.className}`}
             style={{
                 background: `linear-gradient(155deg, ${accentColor} 0%, rgba(19, 14, 25, 0.92) 65%, rgba(8, 6, 12, 0.98) 100%)`,
                 borderColor: accentColor
@@ -34,25 +34,25 @@ function Gate(props: NodeProps) {
                 <span>Gate</span>
                 <span>{inputs.length}&nbsp;→&nbsp;{outputKeys.length}</span>
             </div>
-            <span className="text-xl font-semibold tracking-wide text-amber-100 drop-shadow-sm">{data?.name}</span>
-            <div className="flex w-full justify-between gap-4 text-[11px] text-slate-100/90">
-                <div className="flex flex-col gap-1">
+            <span className="text-lg font-semibold tracking-[0.3em] uppercase text-amber-100 drop-shadow-sm">{data?.name}</span>
+            <div className="flex w-full justify-between gap-3 text-[10px] text-slate-100/90">
+                <div className="flex flex-col gap-1.5">
                     <span className="text-[10px] uppercase tracking-[0.25em] text-slate-300/70">Inputs</span>
                     {inputs.length ? inputs.map((input) => (
                         <span
                             key={input}
-                            className="rounded-full bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-amber-100/90"
+                            className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] uppercase tracking-[0.25em] text-amber-100/90"
                         >
                             {input}
                         </span>
                     )) : <span className="text-xs text-slate-400/70">-</span>}
                 </div>
-                <div className="flex flex-col items-end gap-1">
+                <div className="flex flex-col items-end gap-1.5">
                     <span className="text-[10px] uppercase tracking-[0.25em] text-slate-300/70">Outputs</span>
                     {outputKeys.length ? outputKeys.map((output) => (
                         <span
                             key={output}
-                            className="rounded-full bg-white/10 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-emerald-100/90"
+                            className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] uppercase tracking-[0.25em] text-emerald-100/90"
                         >
                             {output}
                         </span>
