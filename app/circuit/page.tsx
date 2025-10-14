@@ -18,6 +18,18 @@ import Input from "@/app/circuit/components/nodes/input";
 import Output from "@/app/circuit/components/nodes/output";
 import Gate from "@/app/circuit/components/nodes/gate";
 
+const indexToLabel = (index: number): string => {
+    let result = '';
+    let current = index;
+
+    while (current >= 0) {
+        result = String.fromCharCode(65 + (current % 26)) + result;
+        current = Math.floor(current / 26) - 1;
+    }
+
+    return result;
+};
+
 interface GateType {
     id: string;
     color:string;
@@ -89,9 +101,9 @@ function CircuitMaker() {
     const [reactFlowInstance, setReactFlowInstance] = useState<any>(null);
     const [inputValues, setInputValues] = useState<{ [key: string]: boolean }>({});
     const [outputValues, setOutputValues] = useState<{ [key: string]: boolean }>({});
-    const [ioLabelInput, setIoLabelInput] = useState('');
     const [paletteOpen, setPaletteOpen] = useState(true);
     const [pendingNode, setPendingNode] = useState<{ type: string; gate?: GateType } | null>(null);
+    const [nextLabelIndex, setNextLabelIndex] = useState(0);
 
     const nodeTypes = useMemo(() => {
         return {
@@ -137,17 +149,6 @@ function CircuitMaker() {
 
         const type = pendingNode.type;
 
-        if (type === 'ip' || type === 'op') {
-            if (!ioLabelInput) {
-                alert('Please enter a label for the input/output');
-                return;
-            }
-            if (nodes.some(node => node.data.label === ioLabelInput)) {
-                alert('Label already exists');
-                return;
-            }
-        }
-
         const position = reactFlowInstance?.screenToFlowPosition({
             x: event.clientX,
             y: event.clientY,
@@ -164,7 +165,9 @@ function CircuitMaker() {
             }
             nodeData = pendingNode.gate;
         } else {
-            nodeData = {label: ioLabelInput};
+            const generatedLabel = indexToLabel(nextLabelIndex);
+            setNextLabelIndex((prev) => prev + 1);
+            nodeData = {label: generatedLabel};
         }
 
         const newNode = {
@@ -175,11 +178,8 @@ function CircuitMaker() {
         };
 
         setNodes((nds) => nds.concat(newNode));
-        if (type === 'ip' || type === 'op') {
-            setIoLabelInput('');
-        }
         setPendingNode(null);
-    }, [pendingNode, ioLabelInput, nodes, reactFlowInstance, setNodes]);
+    }, [pendingNode, nextLabelIndex, reactFlowInstance, setNodes]);
 
     useEffect(() => {
 
@@ -339,10 +339,8 @@ function CircuitMaker() {
             <div
                 className={`absolute top-20 left-6 z-40 flex w-72 max-w-[85vw] -translate-y-2 flex-col gap-2 rounded-2xl border border-white/10 bg-[#141414]/95 p-4 text-white shadow-[0_12px_32px_rgba(0,0,0,0.5)] backdrop-blur transition-all duration-200 ease-out ${paletteOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-2 pointer-events-none'}`}
             >
-                <div>
-                    <label className="text-xl m-2">Label: </label>
-                    <input type="text" value={ioLabelInput} onChange={(e) => setIoLabelInput(e.target.value)}
-                           className="text-black w-full rounded-lg p-1 bg-gray-300 " placeholder={"Label name for input or output"}/>
+                <div className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-xs uppercase tracking-[0.35em] text-white/70">
+                    Next label • {indexToLabel(nextLabelIndex)}
                 </div>
                 <button
                     type="button"
