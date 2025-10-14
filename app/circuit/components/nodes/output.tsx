@@ -25,6 +25,14 @@ function Output(props: NodeProps) {
                     : '0 10px 22px rgba(0, 0, 0, 0.45)'
             }}
         >
+            <button
+                type="button"
+                onClick={() => data?.remove?.()}
+                className="nodrag absolute left-1.5 top-1.5 rounded-full border border-white/10 bg-black/60 p-1 transition hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+                aria-label="Delete output node"
+            >
+                <Image src="/trash.svg" alt="Delete" width={14} height={14} />
+            </button>
             <span className="text-[9px] uppercase tracking-[0.35em] text-emerald-200/80">Output</span>
             <Image
                 src={isOn ? '/bulbon.svg' : '/bulboff.svg'}

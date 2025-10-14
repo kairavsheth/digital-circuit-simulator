@@ -285,7 +285,8 @@ function CircuitMaker() {
                                         setInputValues(prevState => {
                                             return {...prevState, [node.id]: !prevState[node.id]}
                                         })
-                                    }
+                                    },
+                                    remove: () => setNodes((prev) => prev.filter((n) => n.id !== node.id))
                                 },
                             }
                         }
@@ -294,7 +295,8 @@ function CircuitMaker() {
                                 ...node,
                                 data: {
                                     ...node.data,
-                                    value: outputValues[node.id + '-i'] ?? false
+                                    value: outputValues[node.id + '-i'] ?? false,
+                                    remove: () => setNodes((prev) => prev.filter((n) => n.id !== node.id))
                                 },
                             }
                         }
@@ -305,7 +307,8 @@ function CircuitMaker() {
                                     return [i, {...node.data.outputs[i], value: outputValues[node.id + '-o-' + i]}]
                                 })), inputvalues: Object.fromEntries(node.data.inputs.map((i: string) => {
                                     return [i, {...node.data.inputs[i], value: outputValues[node.id + '-i-' + i]}]
-                                }))
+                                })),
+                                remove: () => setNodes((prev) => prev.filter((n) => n.id !== node.id))
                             }
                         }
                     })}
