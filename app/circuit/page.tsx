@@ -18,6 +18,18 @@ import Input from "@/app/circuit/components/nodes/input";
 import Output from "@/app/circuit/components/nodes/output";
 import Gate from "@/app/circuit/components/nodes/gate";
 
+const indexToLabel = (index: number): string => {
+    let result = '';
+    let current = index;
+
+    while (current >= 0) {
+        result = String.fromCharCode(65 + (current % 26)) + result;
+        current = Math.floor(current / 26) - 1;
+    }
+
+    return result;
+};
+
 interface GateType {
     id: string;
     color:string;
@@ -50,6 +62,30 @@ const GateList: GateType[] = [{
     color:'#8C1F1A',
     inputs: ['a'],
     outputs: {out: '!a'},
+}, {
+    id: '4',
+    name: 'NAND',
+    color:'#5C2D91',
+    inputs: ['a', 'b'],
+    outputs: {out: '!(a && b)'},
+}, {
+    id: '5',
+    name: 'NOR',
+    color:'#1F5B70',
+    inputs: ['a', 'b'],
+    outputs: {out: '!(a || b)'},
+}, {
+    id: '6',
+    name: 'XOR',
+    color:'#A65B1F',
+    inputs: ['a', 'b'],
+    outputs: {out: '(a && !b) || (!a && b)'},
+}, {
+    id: '7',
+    name: 'XNOR',
+    color:'#3F6B2F',
+    inputs: ['a', 'b'],
+    outputs: {out: '!((a && !b) || (!a && b))'},
 }];
 
 
@@ -65,7 +101,9 @@ function CircuitMaker() {
     const [reactFlowInstance, setReactFlowInstance] = useState<any>(null);
     const [inputValues, setInputValues] = useState<{ [key: string]: boolean }>({});
     const [outputValues, setOutputValues] = useState<{ [key: string]: boolean }>({});
-    const [ioLabelInput, setIoLabelInput] = useState('')
+    const [paletteOpen, setPaletteOpen] = useState(true);
+    const [pendingNode, setPendingNode] = useState<{ type: string; gate?: GateType } | null>(null);
+    const [nextLabelIndex, setNextLabelIndex] = useState(0);
 
     const nodeTypes = useMemo(() => {
         return {
@@ -97,53 +135,51 @@ function CircuitMaker() {
         edgeUpdateSuccessful.current = true;
     }, [setEdges]);
 
+    const handlePaletteSelect = useCallback((type: string, gate?: GateType) => {
+        setPendingNode({type, gate});
+        if (typeof window !== 'undefined' && window.innerWidth < 768) {
+            setPaletteOpen(false);
+        }
+    }, [setPaletteOpen]);
 
-    const onDragOver = useCallback((event: any) => {
-        event.preventDefault();
-        event.dataTransfer.dropEffect = 'move';
-    }, []);
+    const handlePaneClick = useCallback((event: any) => {
+        if (!pendingNode) {
+            return;
+        }
 
-    const onDrop = useCallback(
-        (event: any) => {
-            event.preventDefault();
+        const type = pendingNode.type;
 
-            try {
-                const {type, data} = JSON.parse(event.dataTransfer.getData('application/reactflow'))
-                if (typeof type === 'undefined' || !type) {
-                    return;
-                }
-                if (type === 'ip' || type === 'op') {
-                    if (!ioLabelInput) {
-                        alert('Please enter a label for the input/output');
-                        return;
-                    }
-                    if (nodes.some(node => node.data.label === ioLabelInput)) {
-                        alert('Label already exists');
-                        return;
-                    }
-                }
-                const position = reactFlowInstance?.screenToFlowPosition({
-                    x: event.clientX,
-                    y: event.clientY,
-                });
-                const newNode = {
-                    id: v4(),
-                    type,
-                    position,
-                    data,
-                };
-                setNodes((nds) => nds.concat(newNode));
-            } catch (e) {
-                console.error(e);
+        const position = reactFlowInstance?.screenToFlowPosition({
+            x: event.clientX,
+            y: event.clientY,
+        });
+
+        if (!position) {
+            return;
+        }
+
+        let nodeData: any;
+        if (type === 'gate') {
+            if (!pendingNode.gate) {
+                return;
             }
-        },
-        [ioLabelInput, nodes, reactFlowInstance, setNodes],
-    );
+            nodeData = pendingNode.gate;
+        } else {
+            const generatedLabel = indexToLabel(nextLabelIndex);
+            setNextLabelIndex((prev) => prev + 1);
+            nodeData = {label: generatedLabel};
+        }
 
-    const onDragStart = useCallback((event: any, nodeType: string, data: any) => {
-        event.dataTransfer.setData('application/reactflow', JSON.stringify({type: nodeType, data}));
-        event.dataTransfer.effectAllowed = 'move';
-    }, []);
+        const newNode = {
+            id: v4(),
+            type,
+            position,
+            data: nodeData,
+        };
+
+        setNodes((nds) => nds.concat(newNode));
+        setPendingNode(null);
+    }, [pendingNode, nextLabelIndex, reactFlowInstance, setNodes]);
 
     useEffect(() => {
 
@@ -249,7 +285,8 @@ function CircuitMaker() {
                                         setInputValues(prevState => {
                                             return {...prevState, [node.id]: !prevState[node.id]}
                                         })
-                                    }
+                                    },
+                                    remove: () => setNodes((prev) => prev.filter((n) => n.id !== node.id))
                                 },
                             }
                         }
@@ -258,7 +295,8 @@ function CircuitMaker() {
                                 ...node,
                                 data: {
                                     ...node.data,
-                                    value: outputValues[node.id + '-i'] ?? false
+                                    value: outputValues[node.id + '-i'] ?? false,
+                                    remove: () => setNodes((prev) => prev.filter((n) => n.id !== node.id))
                                 },
                             }
                         }
@@ -269,7 +307,8 @@ function CircuitMaker() {
                                     return [i, {...node.data.outputs[i], value: outputValues[node.id + '-o-' + i]}]
                                 })), inputvalues: Object.fromEntries(node.data.inputs.map((i: string) => {
                                     return [i, {...node.data.inputs[i], value: outputValues[node.id + '-i-' + i]}]
-                                }))
+                                })),
+                                remove: () => setNodes((prev) => prev.filter((n) => n.id !== node.id))
                             }
                         }
                     })}
@@ -282,38 +321,55 @@ function CircuitMaker() {
                     onEdgeUpdateEnd={onEdgeUpdateEnd}
                     proOptions={proOptions}
                     onInit={setReactFlowInstance}
-                    onDrop={onDrop}
-                    onDragOver={onDragOver}
+                    onPaneClick={handlePaneClick}
                 >
                     <Background variant={BackgroundVariant.Dots} className="bg-[#353536]" gap={12} size={1}/>
                     <Controls/>
                     <MiniMap/>
                 </ReactFlow>
             </div>
-            <div className="absolute w-[10%] top-10 left-10 flex flex-col p-4 rounded-lg gap-2 bg-[#1D1D1D] border border-black h-fit ">
-                <div>
-                    <label className="text-xl m-2">Label: </label>
-                    <input type="text" value={ioLabelInput} onChange={(e) => setIoLabelInput(e.target.value)}
-                           className="text-black w-full rounded-lg p-1 bg-gray-300 " placeholder={"Label name for input or output"}/>
+            <div className="absolute top-6 left-6 z-50 flex items-center gap-3">
+                <button
+                    type="button"
+                    onClick={() => setPaletteOpen((prev) => !prev)}
+                    aria-expanded={paletteOpen}
+                    className="flex items-center gap-2 rounded-full border border-white/10 bg-black/70 px-4 py-2 text-sm font-semibold uppercase tracking-[0.4em] text-white/85 backdrop-blur transition hover:scale-[1.02] hover:bg-black/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                >
+                    <span className="text-xs">Toolbar</span>
+                    <span className="text-lg leading-none">≡</span>
+                </button>
+            </div>
+            <div
+                className={`absolute top-20 left-6 z-40 flex w-72 max-w-[85vw] -translate-y-2 flex-col gap-2 rounded-2xl border border-white/10 bg-[#141414]/95 p-4 text-white shadow-[0_12px_32px_rgba(0,0,0,0.5)] backdrop-blur transition-all duration-200 ease-out ${paletteOpen ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-2 pointer-events-none'}`}
+            >
+                <div className="rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-xs uppercase tracking-[0.35em] text-white/70">
+                    Next label • {indexToLabel(nextLabelIndex)}
                 </div>
-                <div className="w-full p-2 border border-[#303030] rounded text-center text-2xl bg-[#303030]" draggable onDragStart={(e) => {
-                    onDragStart(e, "ip", {label: ioLabelInput})
-                }}>
+                <button
+                    type="button"
+                    onClick={() => handlePaletteSelect('ip')}
+                    className={`w-full rounded border border-[#303030] bg-[#303030] p-2 text-center text-2xl transition hover:scale-[1.01] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${pendingNode?.type === 'ip' ? 'ring-2 ring-amber-300' : ''}`}
+                >
                     Input
-                </div>
-                <div className="w-full p-2 border rounded border-[#303030] text-center text-2xl bg-[#303030] mb-2" draggable onDragStart={(e) => {
-                    onDragStart(e, "op", {label: ioLabelInput})
-                }}>
+                </button>
+                <button
+                    type="button"
+                    onClick={() => handlePaletteSelect('op')}
+                    className={`w-full rounded border border-[#303030] bg-[#303030] p-2 text-center text-2xl transition hover:scale-[1.01] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${pendingNode?.type === 'op' ? 'ring-2 ring-amber-300' : ''}`}
+                >
                     Output
-                </div>
+                </button>
                 <hr />
                 <span className={"mt"}></span>
                 {GateList.map(gate => (
-                    <div key={gate.id} className="w-full p-2 border border-[#303030] rounded text-2xl text-center bg-[#303030]" draggable onDragStart={(e) => {
-                        onDragStart(e, "gate", gate)
-                    }}>
+                    <button
+                        key={gate.id}
+                        type="button"
+                        onClick={() => handlePaletteSelect('gate', gate)}
+                        className={`w-full rounded border border-[#303030] bg-[#303030] p-2 text-center text-2xl transition hover:scale-[1.01] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 ${pendingNode?.type === 'gate' && pendingNode?.gate?.id === gate.id ? 'ring-2 ring-amber-300' : ''}`}
+                    >
                         {gate.name}
-                    </div>
+                    </button>
                 ))}
             </div>
         </ReactFlowProvider>
